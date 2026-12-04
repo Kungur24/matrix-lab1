@@ -33,7 +33,7 @@ Line::Line(int length, int speed, bool epilepsyMode, bool randomColorPerSymbol)
         int color = 10;
         if (epilepsyMode_ && !randomColorPerSymbol_)
             color = lineColor_ = chooseColor();
-        symbols_.emplace_back(static_cast<char>('0' + randomInt(0, 9)), color);
+        symbols_.pushBack(Symbol(static_cast<char>('0' + randomInt(0, 9)), color));
     }
 }
 
@@ -92,21 +92,23 @@ void Line::draw() const
 {
     if (finished_ || length_ <= 0) return;
 
-    for (int i = 0; i < length_; ++i) {
+    int i = 0;
+    for (const auto& sym : symbols_) {
         int x = headX_ + i;
-        if (x < 0 || x >= ConsoleHelper::width()) continue;
+        if (x >= 0 && x < ConsoleHelper::width()) {
+            int y = symbolY(i, headX_);
+            if (y >= 0 && y < ConsoleHelper::height()) {
+                int color = 10;
+                if (epilepsyMode_) {
+                    color = randomColorPerSymbol_ ? chooseColor() : lineColor_;
+                }
 
-        int y = symbolY(i, headX_);
-        if (y < 0 || y >= ConsoleHelper::height()) continue;
-
-        int color = 10;
-        if (epilepsyMode_) {
-            color = randomColorPerSymbol_ ? chooseColor() : lineColor_;
+                ConsoleHelper::moveCursor(x, y);
+                ConsoleHelper::setColor(color);
+                std::cout << sym.value() << std::flush;
+            }
         }
-
-        ConsoleHelper::moveCursor(x, y);
-        ConsoleHelper::setColor(color);
-        std::cout << symbols_[i].value() << std::flush;
+        ++i;
     }
     ConsoleHelper::resetColor();
 }
@@ -142,7 +144,6 @@ void Line::shrinkByOne()
 {
     if (length_ <= 0 || symbols_.empty()) return;
 
-    // Стираем текущий первый символ (центр взрыва)
     int hx = headX();
     int hy = headY();
     if (hx >= 0 && hx < ConsoleHelper::width() && hy >= 0 && hy < ConsoleHelper::height())
@@ -151,10 +152,9 @@ void Line::shrinkByOne()
         std::cout << ' ' << std::flush;
     }
 
-    // Удаляем первый символ и уменьшаем длину на 1
-    symbols_.erase(symbols_.begin());
+    symbols_.removeAt(0);
     --length_;
-    ++headX_; // Следующий символ становится новой головой на своей прежней X-координате
+    ++headX_;
     lastHeadX_ = headX_;
 
     if (length_ <= 0)

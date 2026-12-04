@@ -1,5 +1,5 @@
 #pragma once
-#include <vector>
+#include "ArrayList.h"
 
 class AppManager
 {
@@ -14,5 +14,5 @@ private:
     void showHelp() const;
     void animate(int frequency, int speed, int length, bool epilepsy,
         int explosionProb, int minRadius, int maxRadius);
-    std::vector<int> generateSpawnDelays(int frequency) const;
+    ArrayList<int> generateSpawnDelays(int frequency) const;
 };

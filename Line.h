@@ -1,7 +1,7 @@
 #pragma once
-#include <vector>
 #include "Figure.h"
 #include "Symbol.h"
+#include "LinkedList.h"
 
 class Line : public Figure
 {
@@ -13,7 +13,6 @@ public:
     void erase() const override;
     bool finished() const override;
 
-    // Методы для механики взрыва
     int headX() const;
     int headY() const;
     bool isHeadOnScreen() const;
@@ -30,7 +29,7 @@ private:
     bool randomColorPerSymbol_;
     bool finished_;
     int lineColor_;
-    std::vector<Symbol> symbols_;
+    LinkedList<Symbol> symbols_;
 
     Clock::time_point lastMoveTime_;
     std::chrono::milliseconds stepInterval_;

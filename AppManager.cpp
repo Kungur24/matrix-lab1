@@ -3,15 +3,15 @@
 #include "Figure.h"
 #include "Line.h"
 #include "Explosion.h"
+#include "LinkedList.h"
+#include "ArrayList.h"
 
 #include <iostream>
 #include <string>
 #include <sstream>
 #include <cstdlib>
 #include <ctime>
-#include <vector>
 #include <memory>
-#include <algorithm>
 #include <chrono>
 
 namespace
@@ -57,7 +57,7 @@ namespace
 void AppManager::showHelp() const
 {
     std::cout
-        << "Matrix - Laboratory work 3, variant 13\n\n"
+        << "Matrix - Laboratory work 4, variant 13\n\n"
         << "Usage:\n"
         << "  matrix.exe\n"
         << "  matrix.exe FREQUENCY SPEED LENGTH Y|N PROBABILITY MIN_RADIUS MAX_RADIUS\n"
@@ -171,17 +171,16 @@ bool AppManager::readInteractive(
     return true;
 }
 
-std::vector<int> AppManager::generateSpawnDelays(int frequency) const
+ArrayList<int> AppManager::generateSpawnDelays(int frequency) const
 {
-    std::vector<int> delays;
-    delays.reserve(frequency);
+    ArrayList<int> delays(frequency);
 
     for (int i = 0; i < frequency; ++i)
     {
-        delays.push_back(std::rand() % 1001);
+        delays.pushBack(std::rand() % 1001);
     }
 
-    std::sort(delays.begin(), delays.end());
+    delays.sort();
     return delays;
 }
 
@@ -196,10 +195,10 @@ void AppManager::animate(
 
     using Clock = std::chrono::steady_clock;
 
-    std::vector<std::unique_ptr<Figure>> figures;
+    LinkedList<std::unique_ptr<Figure>> figures;
     auto secondStart = Clock::now();
-    std::vector<int> spawnDelays = generateSpawnDelays(frequency);
-    size_t nextSpawnIndex = 0;
+    ArrayList<int> spawnDelays = generateSpawnDelays(frequency);
+    std::size_t nextSpawnIndex = 0;
 
     while (true)
     {
@@ -210,7 +209,7 @@ void AppManager::animate(
         {
             while (nextSpawnIndex < spawnDelays.size())
             {
-                figures.push_back(std::make_unique<Line>(length, speed, epilepsy, true));
+                figures.pushBack(std::make_unique<Line>(length, speed, epilepsy, true));
                 ++nextSpawnIndex;
             }
 
@@ -222,7 +221,7 @@ void AppManager::animate(
 
         while (nextSpawnIndex < spawnDelays.size() && elapsedMs >= spawnDelays[nextSpawnIndex])
         {
-            figures.push_back(std::make_unique<Line>(length, speed, epilepsy, true));
+            figures.pushBack(std::make_unique<Line>(length, speed, epilepsy, true));
             ++nextSpawnIndex;
         }
 
@@ -230,7 +229,7 @@ void AppManager::animate(
         int screenH = ConsoleHelper::height();
         bool anyMoved = false;
 
-        std::vector<std::unique_ptr<Figure>> newExplosions;
+        LinkedList<std::unique_ptr<Figure>> newExplosions;
 
         for (auto& fig : figures)
         {
@@ -244,7 +243,7 @@ void AppManager::animate(
                     if (line->isHeadOnScreen() && (std::rand() % 1000 + 1) <= explosionProb)
                     {
                         int radius = minRadius + std::rand() % (maxRadius - minRadius + 1);
-                        newExplosions.push_back(
+                        newExplosions.pushBack(
                             std::make_unique<Explosion>(line->headX(), line->headY(), radius));
                         line->shrinkByOne();
                     }
@@ -254,7 +253,7 @@ void AppManager::animate(
 
         for (auto& exp : newExplosions)
         {
-            figures.push_back(std::move(exp));
+            figures.pushBack(std::move(exp));
             anyMoved = true;
         }
 
@@ -266,10 +265,17 @@ void AppManager::animate(
             }
         }
 
-        figures.erase(
-            std::remove_if(figures.begin(), figures.end(),
-                [](const std::unique_ptr<Figure>& f) { return f->finished(); }),
-            figures.end());
+        for (std::size_t i = 0; i < figures.size(); )
+        {
+            if (figures[i]->finished())
+            {
+                figures.removeAt(i);
+            }
+            else
+            {
+                ++i;
+            }
+        }
 
         ConsoleHelper::sleepMilliseconds(5);
     }

@@ -1,6 +1,6 @@
 #pragma once
 #include "Figure.h"
-#include <vector>
+#include "ArrayList.h"
 #include <utility>
 
 class Explosion : public Figure
@@ -24,5 +24,5 @@ private:
     Clock::time_point lastStepTime_;
     std::chrono::milliseconds stepInterval_;
 
-    std::vector<std::pair<int, int>> getRingPoints(int radius) const;
+    ArrayList<std::pair<int, int>> getRingPoints(int radius) const;
 };
