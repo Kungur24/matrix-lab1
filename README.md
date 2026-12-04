@@ -1,21 +1,44 @@
-# Matrix — Laboratory work 1, variant 13
+# Matrix Console Animation (Variant 13)
 
-C++ console application for Visual Studio / CMake.
+## Описание проекта
+Консольное приложение на C++, реализующее анимацию падающих символов в стиле фильма «Матрица» с учётом требований варианта 13:
+- **Направление движения:** справа налево.
+- **Траектория:** зигзагообразная волна.
+- **Режим эпилепсии:** динамическое переливание цветов символов.
+- **Механика взрывов:** случайные радиальные ромбовидные взрывы при движении линий с уменьшением их длины.
 
-Variant 13:
-- movement: right to left
-- shape: zig-zag
-- speed: 1–30 characters per second
-- line length: 1–30 characters
-- epilepsy mode: Y/N
+## Стек технологий
+- **Язык программирования:** C++17
+- **Системное API:** Windows Console API (`<windows.h>`)
+- **Система сборки:** CMake (3.16+) / MSVC
 
-## Build
-Open this folder in Visual Studio using **File → Open → Folder**. Visual Studio detects `CMakeLists.txt`, configures the project, then build and run the `matrix` target.
+## Структура веток репозитория
+- `about` — общая документация проекта (`README.md`).
+- `develop` — основная ветка последовательной разработки от 1-й к 4-й лабораторной работе.
+- `lab-01` — Базовая реализация ООП-классов (`AppManager`, `Line`, `Symbol`, `ConsoleHelper`), движение одной зигзагообразной линии справа налево.
+- `lab-02` — Добавлена частота генерации линий (1–30 в секунду), многолинейная анимация без использования потоков (`std::chrono`).
+- `lab-03` — Добавлены полиморфизм и наследование: абстрактный базовый класс `Figure` и класс радиального взрыва `Explosion`.
+- `lab-04` — Замена стандартных контейнеров STL на собственные шаблонные реализации (`List`, `LinkedList`, `ArrayList`).
 
-## Command-line examples
-- `matrix.exe 23 8 Y`
-- `matrix.exe 10 15 N`
-- `matrix.exe --help`
-- `matrix.exe /?`
+## Сборка и запуск
 
-The animation runs continuously; stop it with Ctrl+C.
+### Сборка через CMake
+```bash
+cmake -B build
+cmake --build build --config Release
+```
+
+### Запуск программы
+Интерактивный режим (пошаговый ввод параметров с валидацией):
+```bash
+matrix.exe
+```
+
+Запуск через аргументы командной строки:
+```bash
+matrix.exe <FREQUENCY> <SPEED> <LENGTH> <Y|N> <PROBABILITY> <MIN_RADIUS> <MAX_RADIUS>
+```
+Пример:
+```bash
+matrix.exe 3 20 10 N 150 1 4
+```
